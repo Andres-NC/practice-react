@@ -1,101 +1,111 @@
 import { useEffect, useState } from "react";
+import "./styles.css";
 
-interface Pagination {
+interface country {
+  body: string;
+  id: number;
+  title: string;
+  userId: string;
+}
+
+interface pagination {
   current: number;
-  nextPage: number;
-  previousPage: number;
+  next: number;
+  previous: number;
+  items: country[] | undefined;
   amount: number;
-  items: any[];
 }
 
 export const Pagination = () => {
-  const [countries, setCountries] = useState<any[]>();
-  const [pagination, setPagination] = useState<Pagination>({
+  const [countries, setCountries] = useState<country[] | undefined>();
+  const [pagination, setPagination] = useState<pagination>({
     current: 0,
-    nextPage: 0,
-    previousPage: 0,
-    amount: 0,
+    next: 0,
+    previous: 0,
     items: [],
+    amount: 0,
   });
+
   useEffect(() => {
-    loadCountries();
+    fetchData();
   }, []);
 
   useEffect(() => {
-    if (countries) {
-      console.log(countries);
-      setPagination({
-        ...pagination,
-        amount: countries.length / 10,
-        items: countries.slice(0, 10),
-      });
-    }
-  }, [countries]);
-
-  const loadCountries = async () => {
-    const response = await fetch("https://jsonplaceholder.typicode.com/posts");
-    if (!response.ok) throw new Error("Error");
-
-    const results = await response.json();
-    setCountries(results);
-  };
-
-  const handlePagination = (event) => {
-    const id = event.target.id - 1;
     setPagination({
       ...pagination,
-      current: id,
-      items: countries?.slice(10 * id, 10 * id + 10) ?? [],
+      items: countries?.slice(0, 10),
+      amount: countries?.length ? countries?.length / 10 : 0,
+    });
+  }, [countries]);
+
+  const fetchData = async () => {
+    const response = await fetch("https://jsonplaceholder.typicode.com/posts");
+    if (!response.ok) {
+      throw new Error("There was an error");
+    }
+    const data = await response.json();
+    console.log(data);
+    setCountries(data);
+  };
+
+  const handlePagination = (event: any) => {
+    const button = event.target as HTMLButtonElement;
+    const start = Number(button.id) * 10;
+    setPagination({
+      ...pagination,
+      items: countries?.slice(start, start + 10),
+      current: Number(button.id),
     });
   };
 
-  const handlePrev = () => {
-    const id = pagination.current - 1;
-    console.log(id);
-    if (id >= 0) {
+  const handlePrev = (event: any) => {
+    if (pagination.current > 0) {
+      const start = (pagination.current - 1) * 10;
       setPagination({
         ...pagination,
-        current: id,
-        items: countries?.slice(10 * id, 10 * id + 10) ?? [],
+        items: countries?.slice(start, start + 10),
+        current: pagination.current - 1,
       });
+      console.log(start);
     }
   };
 
-  const handleNext = () => {
-    const id = pagination.current + 1;
-    if (id < pagination.amount) {
+  const handleNext = (event: any) => {
+    if (pagination.current < pagination.amount - 1) {
+      const start = (pagination.current + 1) * 10;
       setPagination({
         ...pagination,
-        current: id,
-        items: countries?.slice(10 * id, 10 * id + 10) ?? [],
+        items: countries?.slice(start, start + 10),
+        current: pagination.current + 1,
       });
+      console.log(start);
     }
   };
 
   return (
-    <>
+    <div>
       {pagination.items?.map((country) => (
-        <div key={country.id}>
-          <span>{country.id}</span>
+        <div>
+          <span>{country.id} - </span>
+          <span>{country.title}</span>
         </div>
       ))}
-      <div style={{ display: "flex" }}>
-        <button onClick={handlePrev}>Prev</button>
-        {Array.from({ length: pagination.amount }, (_, index) => (
-          <button
-            key={index + 1}
-            id={index + 1 + ""}
-            onClick={handlePagination}
-            style={{
-              backgroundColor: pagination.current === index ? "green" : "blue",
-              color: "white",
-            }}
-          >
-            {index + 1}
-          </button>
-        ))}
-        <button onClick={handleNext}>next</button>
-      </div>
-    </>
+      <button onClick={handlePrev}>prev</button>
+      {Array.from({ length: pagination.amount }, (_, index) => (
+        <button
+          id={`${index}`}
+          onClick={handlePagination}
+          style={{
+            backgroundColor:
+              pagination.current === index ? "blue" : "transparent",
+            color: pagination.current === index ? "white" : "black",
+          }}
+          // className={`${pagination.current === index ? "active" : ""}`}
+        >
+          {index + 1}
+        </button>
+      ))}
+      <button onClick={handleNext}>next</button>
+    </div>
   );
 };

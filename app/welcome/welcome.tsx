@@ -1,12 +1,17 @@
-import { CounterComponent } from "../counterComponent/CounterComponent";
-import { FormComponent } from "../formComponent/FormComponent";
-import { CustomHook } from "../customHook/CustomHook";
-import { ParentComponent } from "../performance/ParentComponent";
 import { Pagination } from "../pagination/Pagination";
-import { Books } from "~/Books/Books";
+import { Books } from "../books/Books";
+import { useState } from "react";
+
+export interface Library {
+  title: string;
+  author: string;
+  readingStatus: boolean;
+  time: number;
+}
 
 export function Welcome() {
-  let library = [
+  const [myState, setMyState] = useState<number>(0);
+  const [library, setLibrary] = useState([
     {
       title: "Bill Gates",
       author: "The Road Ahead",
@@ -25,16 +30,18 @@ export function Welcome() {
       readingStatus: false,
       time: 0,
     },
-  ];
+  ]);
 
+  const handleChangeState = () => {
+    setMyState(myState + 1);
+  };
   return (
     <main className="flex items-center justify-center pt-16 pb-4">
-      {/* <CounterComponent />
-      <FormComponent />
-      <CustomHook />
-      <ParentComponent /> */}
       {/* <Pagination /> */}
       <Books library={library} />
+
+      <button onClick={handleChangeState}>Change state</button>
+      {myState}
     </main>
   );
 }

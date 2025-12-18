@@ -1,82 +1,60 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
+import type { Library } from "../welcome/welcome";
 
-export const Books = ({ library }: { library: any }) => {
-  const [booksReaded, setBooksReaded] = useState();
-  const [title, setTitle] = useState();
-  const [author, setAuthor] = useState();
-  const [time, setTime] = useState();
-  const [readingStatus, setReadingStatus] = useState<boolean>();
-  const [libraryState, setLibraryState] = useState<any[]>();
-  useEffect(() => {
-    setLibraryState(library);
-  }, [library]);
+export const Books = memo(({ library }: { library: Library[] }) => {
+  const [libraryState, setLibraryState] = useState<Library[]>();
 
   useEffect(() => {
-    const booksReaded = libraryState?.filter((item: any) => item.readingStatus);
-    console.log(booksReaded);
-    setBooksReaded(booksReaded as any);
-  }, [libraryState]);
+    console.log("re render");
+    setLibraryState([...library]);
+  }, []);
 
-  const handleAddNewBook = (event: any) => {
+  useEffect(() => {
+    console.log("re render");
+  });
+
+  const handleSubmit = (event: any) => {
     event.preventDefault();
-    console.log(title, author, time, readingStatus);
-    setLibraryState([
-      ...(libraryState as any[]),
-      {
-        title: title,
-        author: author,
-        readingStatus: readingStatus,
-        time: time,
-      },
-    ]);
+    const formData = new FormData(event.currentTarget);
+    console.log(formData.getAll("readingStatus"));
+    const newBook: Library = {
+      title: formData.get("title")?.toString() || "",
+      author: formData.get("author")?.toString() || "",
+      readingStatus: formData.get("readingStatus") === "read" ? true : false,
+      time: Number(formData.get("time")) | 0,
+    };
+    setLibraryState([...library, newBook]);
   };
 
   return (
     <div>
-      <form onSubmit={handleAddNewBook}>
-        Title
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => {
-            console.log(e);
-            setTitle((e as any).target.value);
-          }}
-        />
-        Author
-        <input
-          type="text"
-          value={author}
-          onChange={(e) => setAuthor((e as any).target.value)}
-        />
-        ReadingStatus yes
-        <input
-          onChange={(e) =>
-            setReadingStatus((e as any).target.checked ? true : false)
-          }
-          type="radio"
-          value="yes"
-          name="readingStatus"
-        />{" "}
-        no
-        <input
-          onChange={(e) =>
-            setReadingStatus((e as any).target.checked ? false : true)
-          }
-          type="radio"
-          value="no"
-          name="readingStatus"
-        />
-        Time
-        <input
-          type="text"
-          value={time}
-          onChange={(e) => setTime((e as any).target.value)}
-        />
-        <button type="submit">Add new books</button>
+      <form onSubmit={handleSubmit}>
+        Author: <input type="text" name="author" />
+        Time: <input type="text" name="time" />
+        Title: <input type="text" name="title" />
+        read: <input type="radio" name="readingStatus" value="read" />
+        no read: <input type="radio" name="readingStatus" value="no-read" />
+        <button type="submit">add book</button>
       </form>
-      {booksReaded &&
-        (booksReaded as any)?.map((item: any) => <p>{item.title}</p>)}
+
+      {libraryState
+        ?.filter((item) => item.readingStatus)
+        .map((item) => (
+          <div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                border: "1px solid black",
+              }}
+            >
+              <span>{item.author}</span>
+              <span>{item.readingStatus}</span>
+              <span>{item.time}</span>
+              <span>{item.title}</span>
+            </div>
+          </div>
+        ))}
     </div>
   );
-};
+});
